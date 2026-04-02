@@ -1,0 +1,38 @@
+"""
+SONiC REST API server — BUILD.bazel added on claude branch.
+
+Migration status: Phase 1 Bazel migration.
+Build type: Go → dpkg-buildpackage → .deb
+"""
+
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+load("//rules/bazel/deb:deb.bzl", "deb_package_set")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "all_srcs",
+    srcs = glob(
+        ["**/*.go", "**/*.proto", "go.mod", "go.sum", "debian/**/*"],
+        exclude = [".git/**", "vendor/**"],
+    ),
+)
+
+gazelle(name = "gazelle")
+
+deb_package_set(
+    name = "sonic-restapi_debs",
+    srcs = [":all_srcs"],
+    debian_dir = "debian",
+    version = "$(PKG_VERSION)",
+    declared_outputs = ["sonic-restapi.deb"],
+    build_type = "dpkg",
+    visibility = ["//visibility:public"],
+)
+
+alias(
+    name = "sonic-restapi",
+    actual = ":sonic-restapi_debs",
+    visibility = ["//visibility:public"],
+)
+
